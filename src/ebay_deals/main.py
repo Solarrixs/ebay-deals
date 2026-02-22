@@ -15,7 +15,10 @@ def load_config() -> dict:
             f"Config not found at {CONFIG_PATH}\n"
             "Copy config.example.json → config.json and fill in your values."
         )
-    return json.loads(CONFIG_PATH.read_text())
+    try:
+        return json.loads(CONFIG_PATH.read_text())
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"Invalid JSON in {CONFIG_PATH}: {e}")
 
 
 def main():
@@ -51,15 +54,16 @@ def main():
     if total_new == 0:
         print("No new deals found.")
 
-    if args.notify and total_new > 0:
-        webhook = config.get("slack_webhook_url", "")
-        if not webhook or "YOUR" in webhook:
-            print("Warning: Slack webhook not configured, skipping notification.")
-        else:
-            send_slack(webhook, notify_results)
-            print(f"\nSent {total_new} deal(s) to Slack.")
-
-    save_seen(seen)
+    try:
+        if args.notify and total_new > 0:
+            webhook = config.get("slack_webhook_url", "")
+            if not webhook or "YOUR" in webhook:
+                print("Warning: Slack webhook not configured, skipping notification.")
+            else:
+                send_slack(webhook, notify_results)
+                print(f"\nSent {total_new} deal(s) to Slack.")
+    finally:
+        save_seen(seen)
 
 
 if __name__ == "__main__":

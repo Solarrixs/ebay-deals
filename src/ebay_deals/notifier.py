@@ -1,4 +1,5 @@
 import json
+import urllib.error
 import urllib.request
 
 
@@ -27,4 +28,11 @@ def send_slack(webhook_url: str, search_results: list[dict]) -> None:
         data=payload,
         headers={"Content-Type": "application/json"},
     )
-    urllib.request.urlopen(req)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status != 200:
+                print(f"Warning: Slack returned HTTP {resp.status}")
+    except urllib.error.HTTPError as e:
+        print(f"Warning: Slack webhook HTTP error: {e.code} {e.reason}")
+    except urllib.error.URLError as e:
+        print(f"Warning: Slack webhook network error: {e.reason}")

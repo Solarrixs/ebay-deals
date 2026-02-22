@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 SEEN_PATH = Path(__file__).resolve().parents[2] / "seen.json"
@@ -6,12 +7,19 @@ SEEN_PATH = Path(__file__).resolve().parents[2] / "seen.json"
 
 def load_seen() -> set[str]:
     if SEEN_PATH.exists():
-        return set(json.loads(SEEN_PATH.read_text()))
+        try:
+            return set(json.loads(SEEN_PATH.read_text()))
+        except json.JSONDecodeError:
+            print(f"Warning: {SEEN_PATH} is corrupted, starting fresh.")
+            return set()
     return set()
 
 
 def save_seen(seen: set[str]) -> None:
-    SEEN_PATH.write_text(json.dumps(sorted(seen)))
+    data = json.dumps(sorted(seen))
+    tmp = SEEN_PATH.with_suffix('.tmp')
+    tmp.write_text(data)
+    os.replace(tmp, SEEN_PATH)
 
 
 def filter_new(deals: list[dict], seen: set[str]) -> list[dict]:

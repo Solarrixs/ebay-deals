@@ -10,7 +10,11 @@ def _build_filter(search: dict) -> str:
         parts.append(f"price:[0..{search['max_price']}]")
         parts.append("priceCurrency:USD")
     if "conditions" in search:
-        conds = search["conditions"].replace(",", "|")
+        conds = search["conditions"]
+        if isinstance(conds, list):
+            conds = "|".join(conds)
+        else:
+            conds = conds.replace(",", "|")
         parts.append(f"conditions:{{{conds}}}")
     return ",".join(parts)
 
@@ -52,7 +56,7 @@ def search_deals(searches: list[dict]) -> list[dict]:
                     "image": item.get("image", {}).get("image_url", ""),
                 })
         except eBayError as e:
-            print(f"  Warning: search '{search['name']}' failed: {e}")
+            print(f"  Warning: search '{search.get('name', '<unnamed>')}' failed: {e}")
 
         results.append({"name": search["name"], "deals": deals})
 

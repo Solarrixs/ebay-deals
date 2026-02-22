@@ -2,6 +2,12 @@
 
 Automated eBay deal discovery with Slack notifications. Monitors watchlists for PC parts, microscope objectives, lab equipment, and more.
 
+## Known Limitations
+
+- Search results capped at 50 per search — no pagination
+- No retry logic — transient eBay API errors silently skip that search group
+- No test suite — changes should be manually tested
+
 ## Setup
 
 ### 1. eBay Developer Account
@@ -93,5 +99,5 @@ crontab -e
 Add:
 
 ```
-*/30 * * * * cd /Users/maxxyung/Projects/ebay-deals && /Users/maxxyung/Projects/ebay-deals/.venv/bin/python -m ebay_deals --notify >> /Users/maxxyung/Projects/ebay-deals/deals.log 2>&1
+*/30 * * * * cd $HOME/Projects/ebay-deals && $HOME/Projects/ebay-deals/.venv/bin/python -m ebay_deals --notify >> $HOME/Projects/ebay-deals/deals.log 2>&1
 ```
