@@ -1,0 +1,11 @@
+config.json
+ebay_rest.json
+seen.json
+*.log
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+build/
+.eggs/

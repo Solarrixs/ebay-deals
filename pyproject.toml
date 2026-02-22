@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ebay-deals"
+version = "0.1.0"
+description = "Automated eBay deal finder with Slack notifications"
+requires-python = ">=3.11"
+dependencies = [
+    "ebay_rest>=1.0.0",
+    "slack_sdk>=3.0.0",
+]
+
+[project.scripts]
+ebay-deals = "ebay_deals.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

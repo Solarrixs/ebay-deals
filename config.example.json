@@ -1,0 +1,27 @@
+{
+  "slack_webhook_url": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+  "searches": [
+    {
+      "name": "Nikon Plan Apo Objectives",
+      "query": "Nikon Plan Apo objective",
+      "category_ids": "48722",
+      "max_price": 2000,
+      "conditions": "USED,FOR_PARTS_OR_NOT_WORKING",
+      "sort": "price"
+    },
+    {
+      "name": "RTX 4090",
+      "query": "RTX 4090",
+      "max_price": 1200,
+      "conditions": "NEW,USED",
+      "sort": "price"
+    },
+    {
+      "name": "Lab Bioreactors",
+      "query": "bioreactor lab",
+      "max_price": 5000,
+      "conditions": "USED,FOR_PARTS_OR_NOT_WORKING",
+      "sort": "price"
+    }
+  ]
+}
