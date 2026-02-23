@@ -38,22 +38,38 @@ def search_deals(searches: list[dict]) -> list[dict]:
         kwargs = {
             "q": search["query"],
             "filter": filter_str,
-            "sort": search.get("sort", "price"),
             "limit": 50,
         }
+        if search.get("sort"):
+            kwargs["sort"] = search["sort"]
         if "category_ids" in search:
             kwargs["category_ids"] = search["category_ids"]
 
         deals = []
         try:
             for item in api.buy_browse_search(**kwargs):
+                record = item.get("record", item)
+                item_id = record.get("item_id", "")
+                if not item_id:
+                    continue
+                seller = record.get("seller") or {}
+                location = record.get("item_location") or {}
+                buying_options = record.get("buying_options") or []
                 deals.append({
-                    "item_id": item.get("item_id", ""),
-                    "title": item.get("title", ""),
-                    "price": item.get("price", {}).get("value", "0"),
-                    "condition": item.get("condition", ""),
-                    "url": item.get("item_web_url", ""),
-                    "image": item.get("image", {}).get("image_url", ""),
+                    "item_id": item_id,
+                    "title": record.get("title", ""),
+                    "price": record.get("price", {}).get("value", "0"),
+                    "condition": record.get("condition", ""),
+                    "url": record.get("item_web_url", ""),
+                    "image": record.get("image", {}).get("image_url", ""),
+                    "seller_username": seller.get("username", ""),
+                    "seller_feedback_pct": seller.get("feedback_percentage", ""),
+                    "seller_feedback_score": seller.get("feedback_score", 0),
+                    "buying_options": buying_options,
+                    "location_country": location.get("country", ""),
+                    "location_postal": location.get("postal_code", ""),
+                    "created": record.get("item_creation_date", ""),
+                    "short_description": record.get("short_description") or "",
                 })
         except eBayError as e:
             print(f"  Warning: search '{search.get('name', '<unnamed>')}' failed: {e}")

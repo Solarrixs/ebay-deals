@@ -14,24 +14,24 @@ Module runner — imports and calls `main()` from `ebay_deals.main`. Enables `py
 CLI entrypoint and orchestrator. Parses `--notify` and `--reset` flags via argparse. Loads `config.json` (path resolved via `Path(__file__).resolve().parents[2]`), coordinates the pipeline: load seen cache → search eBay → filter new deals → print results → optionally send Slack notification → save updated seen cache. Checks for placeholder webhook URL containing "YOUR" before sending.
 
 ### `searcher.py`
-eBay Browse API client. Initializes `ebay_rest.API` from `ebay_rest.json` in the project root. `_build_filter()` constructs eBay filter strings for price range (USD) and item conditions. `search_deals()` runs each configured search with `api.buy_browse_search()` (limit=50) and returns normalized dicts with keys: `item_id`, `title`, `price`, `condition`, `url`, `image`.
+eBay Browse API client. Initializes `ebay_rest.API` from `ebay_rest.json` in the project root. `_build_filter()` constructs eBay filter strings for price range (USD) and item conditions. `search_deals()` runs each configured search with `api.buy_browse_search()` (limit=50), unwraps the `record` key from each result, skips items with empty `item_id`, and returns normalized dicts with keys: `item_id`, `title`, `price`, `condition`, `url`, `image`, `seller_username`, `seller_feedback_pct`, `seller_feedback_score`, `buying_options`, `location_country`, `location_postal`, `created`, `short_description`. Sort defaults to eBay best match when omitted from config.
 
 ### `tracker.py`
 Deduplication via `seen.json` (a sorted JSON array of item_id strings). `load_seen()` returns a `set[str]`, `save_seen()` writes sorted list back (NOTE: write is not currently atomic — a temp file + `os.replace()` pattern should be used to prevent corruption on crash). `filter_new()` returns deals not in the seen set and **mutates the passed `seen` set in-place** by adding new item IDs — callers must ensure `save_seen()` is called even on exceptions to prevent deduplication data loss.
 
 ### `notifier.py`
-Slack notification sender. Formats deal groups as Slack mrkdwn text (bold search name, bulleted deals with price and "View" link). POSTs JSON payload to webhook URL using stdlib `urllib.request` — does **not** use the `slack_sdk` dependency. Silently returns if all groups have zero deals. NOTE: HTTP errors from Slack (4xx/5xx) are not currently handled — a failed POST will raise an unhandled `urllib.error.HTTPError` or `urllib.error.URLError`.
+Slack notification sender. Formats deal groups as Slack mrkdwn text (bold search name, bulleted deals with price, "View" link, condition, buying options, seller feedback, location, and short description). Short descriptions are truncated to 150 chars and italicized. POSTs JSON payload to webhook URL using stdlib `urllib.request` — does **not** use the `slack_sdk` dependency. Silently returns if all groups have zero deals. HTTP errors from Slack are caught and logged as warnings.
 
 ## Configuration & Credentials
 
 ### `config.json` (gitignored)
-Runtime configuration. Contains `slack_webhook_url` (string) and `searches` (array of search objects). Each search has: `name`, `query`, `max_price`, `conditions` (comma-separated), `sort` (`price`/`-price`/`newlyListed`), and optional `category_ids`. Copy from `config.example.json`.
+Runtime configuration. Contains `slack_webhook_url` (string) and `searches` (array of search objects). Required fields: `name`, `query`. Optional fields: `max_price`, `conditions` (comma-separated), `sort` (omit for best match; `price`/`-price`/`newlyListed`/`endingSoonest`/`distance`), `category_ids`. Copy from `config.example.json`.
 
 ### `config.example.json`
 Template for `config.json` with placeholder webhook URL and three example searches (Nikon Plan Apo Objectives, RTX 4090, Lab Bioreactors).
 
 ### `ebay_rest.json` (gitignored)
-eBay API credentials consumed by `ebay_rest` library. Must contain `app_id`, `cert_id`, `dev_id`, `redirect_uri`, and `sandbox: false`. Format documented at [ebay_rest repo](https://github.com/matecsaj/ebay_rest).
+eBay API credentials consumed by `ebay_rest` library. Uses a nested structure with three required top-level sections: `applications` (contains `app_id`, `cert_id`, `dev_id`, `redirect_uri`), `users` (contains `email_or_username`, `password`, `scopes`), and `headers` (contains `marketplace_id`, `currency`, `country`, etc.). Sandbox vs production is auto-detected from `cert_id` prefix (`SBX-` or `PRD-`). See [ebay_rest example config](https://github.com/matecsaj/ebay_rest/blob/main/tests/ebay_rest_EXAMPLE.json).
 
 ### `seen.json` (gitignored)
 Persisted JSON array of item_id strings that have already been notified. Written to project root after each run.
@@ -54,6 +54,9 @@ Setup guide: eBay developer account registration, Slack webhook creation, config
 
 ### `NEXT_STEPS.md`
 Onboarding checklist covering the same setup steps. Notes that the cron job is already installed. Lists project paths and GitHub remote (`https://github.com/Solarrixs/ebay-deals`).
+
+### `USAGE.md`
+Full CLI reference: all commands, config.json field reference, sort/condition/category options, Slack notification fields, and cron setup.
 
 ### `CLAUDE.md`
 Guidance for Claude Code instances — commands, architecture diagram, key files, and conventions.

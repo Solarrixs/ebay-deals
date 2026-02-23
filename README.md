@@ -14,20 +14,39 @@ Automated eBay deal discovery with Slack notifications. Monitors watchlists for 
 
 1. Register at [developer.ebay.com](https://developer.ebay.com)
 2. Create an application to get your API keys (App ID, Cert ID, Dev ID)
-3. Generate an OAuth token with `buy.browse` scope
-4. Create `ebay_rest.json` in the project root with your credentials:
+3. Set up a RuName (Redirect URL Name) under **User Tokens** → select **OAuth**
+4. Create `ebay_rest.json` in the project root with the nested structure required by `ebay_rest`:
 
 ```json
 {
-  "sandbox": false,
-  "app_id": "YOUR_APP_ID",
-  "cert_id": "YOUR_CERT_ID",
-  "dev_id": "YOUR_DEV_ID",
-  "redirect_uri": "YOUR_REDIRECT_URI"
+  "applications": {
+    "production": {
+      "app_id": "YOUR_APP_ID",
+      "cert_id": "YOUR_CERT_ID",
+      "dev_id": "YOUR_DEV_ID",
+      "redirect_uri": "YOUR_RUNAME"
+    }
+  },
+  "users": {
+    "production": {
+      "email_or_username": "YOUR_EBAY_USERNAME",
+      "password": "YOUR_EBAY_PASSWORD",
+      "scopes": ["https://api.ebay.com/oauth/api_scope"]
+    }
+  },
+  "headers": {
+    "US": {
+      "marketplace_id": "EBAY_US",
+      "currency": "USD",
+      "country": "US",
+      "accept_language": "en-US",
+      "content_language": "en-US"
+    }
+  }
 }
 ```
 
-See the [ebay_rest docs](https://github.com/matecsaj/ebay_rest) for full credential format.
+Sandbox vs production is auto-detected from the `cert_id` prefix (`SBX-` or `PRD-`). See the [ebay_rest example config](https://github.com/matecsaj/ebay_rest/blob/main/tests/ebay_rest_EXAMPLE.json) for the full reference.
 
 ### 2. Slack Webhook
 
@@ -62,12 +81,14 @@ Edit `config.json` — paste your Slack webhook URL and customize searches:
 ```
 
 **Search fields:**
-- `name` — display name for notifications
-- `query` — eBay search query
+- `name` — display label for terminal/Slack notifications (not sent to eBay)
+- `query` — eBay search string (supports `-keyword` to exclude terms)
 - `category_ids` — (optional) eBay category ID to narrow results
-- `max_price` — maximum price in USD
-- `conditions` — comma-separated: `NEW`, `USED`, `FOR_PARTS_OR_NOT_WORKING`
-- `sort` — sort order: `price`, `-price`, `newlyListed`
+- `max_price` — (optional) maximum price in USD; omit for no limit
+- `conditions` — (optional) comma-separated: `NEW`, `LIKE_NEW`, `VERY_GOOD`, `GOOD`, `ACCEPTABLE`, `USED`, `FOR_PARTS_OR_NOT_WORKING`
+- `sort` — (optional) sort order: `price`, `-price`, `newlyListed`, `endingSoonest`, `distance`; omit for best match
+
+See `USAGE.md` for the full reference including category IDs and all options.
 
 ### 4. Install
 

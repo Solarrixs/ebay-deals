@@ -48,7 +48,21 @@ def main():
         if new_deals:
             print(f"\n{group['name']} — {len(new_deals)} new deal(s)")
             for deal in new_deals:
+                opts = deal.get("buying_options", [])
+                opt_tags = []
+                if "FIXED_PRICE" in opts:
+                    opt_tags.append("Buy Now")
+                if "BEST_OFFER" in opts:
+                    opt_tags.append("Offers")
+                if "AUCTION" in opts:
+                    opt_tags.append("Auction")
+
+                pct = deal.get("seller_feedback_pct", "")
+                score = deal.get("seller_feedback_score", 0)
+                seller = f"{pct}% ({score:,})" if pct else "N/A"
+
                 print(f"  ${float(deal['price']):.2f} — {deal['title']}")
+                print(f"    {deal.get('condition', '')} | {' | '.join(opt_tags)} | Seller: {seller} | {deal.get('location_country', '')}")
                 print(f"    {deal['url']}")
 
     if total_new == 0:

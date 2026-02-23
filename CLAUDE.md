@@ -12,6 +12,8 @@ eBay deal finder CLI that monitors eBay listings matching configurable searches,
 
 ## Commands
 
+See `USAGE.md` for the full CLI reference, config options, and cron setup.
+
 ```bash
 # Activate virtual environment
 source .venv/bin/activate
@@ -46,7 +48,7 @@ All source lives in `src/ebay_deals/` using setuptools src-layout. The entry poi
 ## Key Files
 
 - `config.json` — runtime config: Slack webhook URL + search definitions (gitignored; see `config.example.json`)
-- `ebay_rest.json` — eBay API credentials (gitignored)
+- `ebay_rest.json` — eBay API credentials (gitignored); must use nested `applications`/`users`/`headers` structure required by `ebay_rest` library
 - `seen.json` — persisted set of already-notified item IDs (gitignored)
 - Config path resolution uses `Path(__file__).resolve().parents[2]` to find project root from inside `src/ebay_deals/`
 
@@ -62,4 +64,6 @@ All source lives in `src/ebay_deals/` using setuptools src-layout. The entry poi
 - `seen.json` should be written atomically (temp file + `os.replace()`) to prevent corruption
 - `slack_sdk` is in `pyproject.toml` but unused — `notifier.py` uses `urllib.request` directly
 - eBay search results are hard-capped at `limit=50` with no pagination
+- `ebay_rest` API wraps each search result in a `record` key — `searcher.py` unwraps this via `item.get("record", item)`
+- Items with empty `item_id` are skipped to prevent `""` polluting `seen.json`
 - No test suite exists — changes should be manually tested
